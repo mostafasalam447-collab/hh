@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Laboratory Practical – Revision</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c0392b;
+    --dark-red: #8b0000;
+    --light-red: #e74c3c;
+    --bg: #0e0e0e;
+    --card: #181818;
+    --card2: #1f1f1f;
+    --border: #2c2c2c;
+    --text: #f0f0f0;
+    --muted: #777;
+    --green: #27ae60;
+    --yellow: #f39c12;
+    --blue: #2980b9;
+    --gold: #d4ac0d;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(192,57,43,0.13) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(192,57,43,0.07) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+
+  header {
+    position: relative; z-index: 10;
+    padding: 52px 24px 36px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(192,57,43,0.09) 0%, transparent 100%);
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(192,57,43,0.18);
+    border: 1px solid rgba(192,57,43,0.35);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.75rem; font-weight: 600;
+    color: #e98070; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800; line-height: 1.15;
+    background: linear-gradient(135deg, #fff 30%, #e74c3c 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--muted); margin-top: 10px; font-size: 0.92rem; }
+
+  #score-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(14,14,14,0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 16px;
+    font-size: 0.82rem; font-weight: 600;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dg { background: var(--green); }
+  .dr { background: var(--light-red); }
+  .dm { background: var(--muted); }
+  #prog-wrap {
+    flex: 1; min-width: 120px; height: 5px;
+    background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  #prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--dark-red), var(--light-red));
+    border-radius: 3px; width: 0%; transition: width .4s ease;
+  }
+
+  .tab-nav {
+    position: relative; z-index: 10;
+    display: flex; gap: 3px;
+    padding: 14px 18px 0;
+    overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0; padding: 9px 18px;
+    background: transparent;
+    border: 1px solid var(--border); border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    color: var(--muted); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+    transition: all .2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #444; }
+  .tab-btn.active {
+    background: var(--card); border-color: var(--border);
+    color: var(--light-red); border-bottom: 1px solid var(--card); margin-bottom: -1px;
+  }
+
+  .tab-panel { display: none; position: relative; z-index: 10; }
+  .tab-panel.active { display: block; }
+  .section-wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800;
+    color: var(--light-red); margin-bottom: 24px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--dark-red);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .q-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+    position: relative; overflow: hidden; transition: border-color .3s;
+  }
+  .q-card::after {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--border); border-radius: 14px 0 0 14px; transition: background .3s;
+  }
+  .q-card.correct::after { background: var(--green); }
+  .q-card.wrong::after   { background: var(--light-red); }
+  .q-card.correct { border-color: rgba(39,174,96,.28); }
+  .q-card.wrong   { border-color: rgba(231,76,60,.28); }
+  .q-num { font-size: 0.72rem; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .q-text { font-size: 1rem; font-weight: 600; line-height: 1.65; margin-bottom: 18px; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    background: rgba(255,255,255,.025); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 16px;
+    text-align: left; color: var(--text); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+    transition: all .2s; display: flex; align-items: center; gap: 12px;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(192,57,43,.12); border-color: var(--red); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700; flex-shrink: 0; transition: background .2s;
+  }
+  .opt-btn.sel-ok  { background: rgba(39,174,96,.14); border-color: var(--green); color: #7dcea0; }
+  .opt-btn.sel-ok .opt-letter  { background: var(--green); color: #fff; }
+  .opt-btn.sel-bad { background: rgba(231,76,60,.14); border-color: var(--light-red); color: #f1948a; }
+  .opt-btn.sel-bad .opt-letter { background: var(--light-red); color: #fff; }
+  .opt-btn.reveal  { background: rgba(39,174,96,.07); border-color: rgba(39,174,96,.35); color: #a9dfbf; }
+  .opt-btn.reveal .opt-letter  { background: rgba(39,174,96,.45); }
+
+  .tf-wrap { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tf-btn {
+    flex: 1; min-width: 130px; padding: 13px 18px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.025); color: var(--text); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 700;
+    transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .tf-btn:hover:not(:disabled) { background: rgba(192,57,43,.14); border-color: var(--red); }
+  .tf-btn:disabled { cursor: default; }
+  .tf-btn.ok     { background: rgba(39,174,96,.14); border-color: var(--green); color: #7dcea0; }
+  .tf-btn.bad    { background: rgba(231,76,60,.14); border-color: var(--light-red); color: #f1948a; }
+  .tf-btn.reveal { background: rgba(39,174,96,.07); border-color: rgba(39,174,96,.35); color: #a9dfbf; }
+
+  .fill-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fill-in {
+    flex: 1; min-width: 200px;
+    background: rgba(255,255,255,.035); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 15px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: .92rem;
+    transition: border-color .2s;
+  }
+  .fill-in:focus { outline: none; border-color: var(--red); }
+  .fill-in:disabled { opacity: .8; }
+  .fill-in.ok  { border-color: var(--green); background: rgba(39,174,96,.07); }
+  .fill-in.bad { border-color: var(--light-red); background: rgba(231,76,60,.07); }
+
+  .chk-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--dark-red), var(--light-red));
+    border: none; border-radius: 8px; color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 700;
+    cursor: pointer; flex-shrink: 0; transition: opacity .2s, transform .1s;
+  }
+  .chk-btn:hover { opacity: .85; transform: translateY(-1px); }
+  .chk-btn:disabled { opacity: .35; cursor: default; transform: none; }
+
+  .fb { margin-top: 13px; padding: 11px 15px; border-radius: 8px; font-size: .88rem; line-height: 1.65; display: none; }
+  .fb.show { display: block; }
+  .fb.ok-fb  { background: rgba(39,174,96,.09); border: 1px solid rgba(39,174,96,.28); color: #a9dfbf; }
+  .fb.bad-fb { background: rgba(231,76,60,.09); border: 1px solid rgba(231,76,60,.28); color: #f1948a; }
+
+  .essay-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+    cursor: pointer; transition: border-color .25s;
+  }
+  .essay-card:hover { border-color: #444; }
+  .essay-hint { color: var(--muted); font-size: .82rem; margin-top: 6px; }
+  .essay-ans {
+    display: none; margin-top: 16px;
+    background: rgba(39,174,96,.07); border: 1px solid rgba(39,174,96,.25);
+    border-radius: 10px; padding: 14px 16px;
+    color: #a9dfbf; font-size: .9rem; line-height: 1.8; white-space: pre-line;
+  }
+  .essay-ans.open { display: block; }
+
+  .submit-wrap { position: relative; z-index: 10; text-align: center; padding: 16px 16px 50px; }
+  .submit-btn {
+    padding: 15px 44px;
+    background: linear-gradient(135deg, #8b0000, var(--light-red));
+    border: none; border-radius: 12px; color: #fff;
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; letter-spacing: .4px;
+    box-shadow: 0 4px 24px rgba(192,57,43,.28); transition: all .2s;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(192,57,43,.4); }
+
+  #results-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.87); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  #results-overlay.show { display: flex; }
+  .res-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 32px;
+    max-width: 460px; width: 92%; text-align: center;
+    animation: pop .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .res-emoji { font-size: 3.6rem; margin-bottom: 12px; }
+  .res-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+  .res-pct   { font-size: 3.4rem; font-weight: 900; color: var(--gold); margin: 14px 0; }
+  .res-row   { display: flex; justify-content: center; gap: 28px; margin: 12px 0 24px; flex-wrap: wrap; }
+  .res-item  { text-align: center; }
+  .res-num   { font-size: 1.5rem; font-weight: 800; }
+  .res-lbl   { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .restart-btn {
+    padding: 13px 30px;
+    background: linear-gradient(135deg, var(--dark-red), var(--light-red));
+    border: none; border-radius: 10px; color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: opacity .2s;
+  }
+  .restart-btn:hover { opacity: .85; }
+
+  @media (max-width: 600px) {
+    .q-card { padding: 16px; }
+    .section-wrap { padding: 18px 12px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">🔬 1st Year · 2nd Term</div>
+  <h1>Introduction to Medical<br>Laboratory Practical</h1>
+  <p>Answer each question and get instant feedback — then check your final score.</p>
+</header>
+
+<div id="score-bar">
+  <div class="pill"><span class="dot dg"></span><span id="sc-cor">0</span> Correct</div>
+  <div id="prog-wrap"><div id="prog-fill"></div></div>
+  <div class="pill"><span class="dot dr"></span><span id="sc-wrg">0</span> Wrong</div>
+  <div class="pill"><span class="dot dm"></span><span id="sc-done">0</span>&nbsp;/&nbsp;<span id="sc-tot">0</span> Answered</div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active"  onclick="showTab('t-mcq',this)">🎯 Multiple Choice</button>
+  <button class="tab-btn"         onclick="showTab('t-tf', this)">✅ True / False</button>
+  <button class="tab-btn"         onclick="showTab('t-fill',this)">✏️ Fill in the Blank</button>
+  <button class="tab-btn"         onclick="showTab('t-essay',this)">📝 Essay Questions</button>
+</nav>
+
+<div id="t-mcq" class="tab-panel active">
+  <div class="section-wrap">
+    <div class="section-title">🎯 Multiple Choice Questions</div>
+    <div id="mcq-box"></div>
+  </div>
+</div>
+
+<div id="t-tf" class="tab-panel">
+  <div class="section-wrap">
+    <div class="section-title">✅ True or False</div>
+    <div id="tf-box"></div>
+  </div>
+</div>
+
+<div id="t-fill" class="tab-panel">
+  <div class="section-wrap">
+    <div class="section-title">✏️ Fill in the Blank</div>
+    <div id="fill-box"></div>
+  </div>
+</div>
+
+<div id="t-essay" class="tab-panel">
+  <div class="section-wrap">
+    <div class="section-title">📝 Essay Questions — Click to Reveal Answer</div>
+    <div id="essay-box"></div>
+  </div>
+</div>
+
+<div class="submit-wrap">
+  <button class="submit-btn" onclick="showResults()">📊 View Final Score</button>
+</div>
+
+<div id="results-overlay">
+  <div class="res-card">
+    <div class="res-emoji" id="r-emo">🎓</div>
+    <div class="res-title" id="r-ttl">Result</div>
+    <div class="res-pct"  id="r-pct">0%</div>
+    <div class="res-row">
+      <div class="res-item"><div class="res-num" style="color:var(--green)"     id="r-cor">0</div><div class="res-lbl">Correct</div></div>
+      <div class="res-item"><div class="res-num" style="color:var(--light-red)" id="r-wrg">0</div><div class="res-lbl">Wrong</div></div>
+      <div class="res-item"><div class="res-num" style="color:var(--muted)"     id="r-skp">0</div><div class="res-lbl">Skipped</div></div>
+    </div>
+    <button class="restart-btn" onclick="location.reload()">🔄 Restart Quiz</button>
+  </div>
+</div>
+
+<script>
+const MCQ=[{q:"What are the four main functions of laboratory tests?",opts:["Only early disease detection","Screen for disease, confirm/exclude a diagnosis, assess severity of disease, and monitor treatment effectiveness","Measure blood pressure and blood sugar only","Perform surgical operations"],ans:1},{q:"What is the difference between Surgical Pathology and Clinical Pathology?",opts:["Both study blood only","Surgical Pathology studies tissue samples removed during surgery (inflammations & cancer); Clinical Pathology examines blood and body fluids (urine, stool, sputum)","Clinical Pathology studies tissues; Surgical Pathology studies urine","There is no difference"],ans:1},{q:"Which stage of the lab workflow includes patient reception, registration, and sample labeling?",opts:["Analytical stage","Post-analytical stage","Pre-analytical stage","Pre-pre-analytical stage"],ans:2},{q:"What is the minimum number of names required on a test request form?",opts:["1 name","2 names","3–4 names (minimum)","5 names"],ans:2},{q:"How many digits does the laboratory barcode consist of?",opts:["4 digits","6 digits","8 digits","14 digits"],ans:2},{q:"What is the required fasting period before a Fasting Blood Sugar (FBS) test?",opts:["2 hours","4 hours","6–8 hours","12–14 hours"],ans:2},{q:"The Postprandial Blood Glucose (PPG) 2-hour count is calculated from:",opts:["The END of the meal","The BEGINNING of the meal","3 hours after the meal","Early morning only"],ans:1},{q:"What is the required fasting period before a Lipid Profile test?",opts:["6–8 hours","8–10 hours","10–12 hours","12–14 hours"],ans:3},{q:"What is the ONLY beverage permitted during the fasting period?",opts:["Natural juices","Black coffee (no sugar)","Water only","Unsweetened tea"],ans:2},{q:"For the Fecal Occult Blood Test (FOBT), the patient must avoid for 48 hours:",opts:["Fruits and vegetables","Red meat, liver, aspirin, and cortisone","Dairy products","Carbohydrates"],ans:1},{q:"In 24-hour urine collection, what should be done with the FIRST urine sample?",opts:["Refrigerate it immediately","Send it to the lab right away","DISCARD it, record the time, then collect all subsequent urine for 24 hrs","Mix it with the rest"],ans:2},{q:"For Culture & Sensitivity, antibiotics must be avoided for how long before collection?",opts:["12 hours","24 hours","48 hours","72 hours"],ans:2},{q:"Which veins are MOST commonly used for venipuncture?",opts:["Jugular and brachial veins","Median cubital and cephalic veins","Femoral and popliteal veins","Radial artery and carotid vein"],ans:1},{q:"Where should the tourniquet be placed during blood collection?",opts:["Directly above the needle insertion site","5–7 cm ABOVE the joint","10 cm above the joint","Below the joint"],ans:1},{q:"Which of the following is a valid criterion for REJECTING a blood sample?",opts:["Adequate volume and no clotting","Clotted sample in anticoagulant tube, insufficient volume, or hemolysis","Correct tube and proper volume used","Green tube only"],ans:1},{q:"Which pipette type has a SINGLE graduation mark and is used in titrations — highly accurate?",opts:["Graduated (Serological) Pipette","Volumetric Pipette","Disposable Transfer Pipette","Electronic Micropipette"],ans:1},{q:"Which micropipette type is used for viscous or volatile liquids to avoid contamination?",opts:["Air Displacement Micropipette","Graduated Pipette","Positive Displacement Micropipette","Volumetric Pipette"],ans:2},{q:"What color tip is used with a P1000 micropipette (100–1000 µl)?",opts:["White","Yellow","Blue","Green"],ans:2},{q:"What is the key difference between Single-channel and Multi-channel pipettes?",opts:["No difference","Single uses one tip; Multichannel uses many tips and aspirates simultaneously from the same well into multiple channels","Multichannel is cheaper","Single-channel is only for research"],ans:1},{q:"Compared to manual pipettes, electronic pipettes are:",opts:["Cheaper and slower","Time-saving, more accurate, reduce errors — but more expensive","Less accurate but easier","They do not require tips"],ans:1},{q:"What is the difference between Serum and Plasma?",opts:["No difference","Serum is separated from CLOTTED blood; Plasma is separated from ANTICOAGULATED blood","Plasma is from clotted blood; Serum from anticoagulated blood","Serum contains blood cells"],ans:1},{q:"A CBC test uses which blood specimen?",opts:["Serum from red tube","Whole blood in EDTA tube (lavender)","Plasma from citrate tube","Early morning urine"],ans:1},{q:"PT and PTT tests require:",opts:["EDTA whole blood (lavender)","Plasma from citrate tube — blood:citrate ratio 9:1","Heparin plasma (green tube)","Serum from red tube"],ans:1},{q:"What blood:citrate ratio is used for the ESR test?",opts:["9:1","4:1","1:1","2:1"],ans:1},{q:"Which anticoagulant inhibits glycolysis enzymes AND preserves glucose for up to 3 days?",opts:["EDTA","Heparin","Sodium Citrate","Sodium Fluoride (NaF)"],ans:3},{q:"How does EDTA work as an anticoagulant?",opts:["It activates thrombin","It chelates (binds) Ca²⁺ ions, making them unavailable → prevents coagulation","It inhibits glucose enzymes","It activates antithrombin III"],ans:1},{q:"When preparing 4% EDTA solution, how much is pipetted into each vial (for 1–2 ml blood)?",opts:["10 µl","20 µl","50 µl","200 µl"],ans:1},{q:"What temperature is used in the hot air oven to dry EDTA tubes?",opts:["37°C","45°C","60°C","100°C"],ans:2},{q:"Which laboratory unit handles hormones and tumor markers?",opts:["Hematology","Biochemistry","Endocrinology","Virology"],ans:2},{q:"HbA1c requires which specimen?",opts:["Serum from red tube","Plasma from citrate tube","Whole blood in EDTA tube","Early morning urine"],ans:2},{q:"ACTH is measured from plasma collected at:",opts:["Any time of day","9:00 AM and/or 9:00 PM","Morning only (after 12 h fast)","24-hour urine collection"],ans:1},{q:"Electrolytes (Na, K, Ca) must be measured from:",opts:["Plasma from EDTA tube","Serum from red tube — NOT plasma","Whole blood","Early morning urine"],ans:1},{q:"Which of the following causes HEMOLYSIS in a blood sample?",opts:["Proper fasting and correct technique","Difficult blood draw, prolonged tourniquet, small needle, or vigorous shaking of the tube","Using the correct tube and filling properly","Gently inverting the tube 10–20 times"],ans:1},{q:"In the vacuum system, what cap color is used for the EDTA tube?",opts:["Green","Lavender (purple)","Blue","Gray"],ans:1},{q:"Which tube is used for PT/PTT in the NON-vacuum (non-evacuated) system?",opts:["Red cap (Plain tube)","Pink cap Citrate tube — filled to 2.5 ml for PT/PTT","Green cap (Heparin)","Gray cap (Fluoride)"],ans:1}];
+
+const TF=[{q:"Capillary blood contains both arterial and venous blood plus tissue fluid.",ans:true},{q:"Artery walls are THINNER than vein walls.",ans:false,exp:"Incorrect — artery walls are THICKER than vein walls."},{q:"Blood tubes should be vigorously shaken after collection to ensure proper mixing.",ans:false,exp:"Incorrect — tubes must be GENTLY inverted 8–20 times. Vigorous shaking causes hemolysis."},{q:"The plain red-top tube contains an anticoagulant.",ans:false,exp:"Incorrect — the plain (red) tube contains NO anticoagulant; it allows blood to clot for serum collection."},{q:"Bilirubin specimens must be protected from direct light.",ans:true},{q:"Stool samples collected in diapers (Pampers) are acceptable for culture testing.",ans:false,exp:"Incorrect — samples in diapers or unknown containers must NOT be accepted."},{q:"The Postprandial Blood Sugar (2-hr PPG) time is calculated from the END of the meal.",ans:false,exp:"Incorrect — it is calculated from the BEGINNING of the meal; the meal must be completed within 10 minutes."},{q:"Heparin works by activating Antithrombin III.",ans:true},{q:"EDTA should NOT be used for coagulation tests or electrolytes (Na, K, Ca).",ans:true},{q:"The laboratory barcode consists of 6 digits.",ans:false,exp:"Incorrect — the barcode consists of 8 digits, computer-generated by the electronic system."},{q:"Only water is permitted during the fasting period.",ans:true},{q:"Positive Displacement Micropipettes are used for viscous or volatile liquids.",ans:true},{q:"The Volumetric Pipette is LESS accurate than the Graduated Pipette.",ans:false,exp:"Incorrect — the Volumetric Pipette is MORE accurate (single graduation mark = highly precise)."},{q:"The 24-hour urine container should be stored in the refrigerator until sent to the lab.",ans:true},{q:"Serum is separated from anticoagulated (clot-prevented) blood.",ans:false,exp:"Incorrect — Serum comes from CLOTTED blood. Plasma is separated from anticoagulated blood."},{q:"PT is performed on plasma from a citrate tube at a 9:1 blood:citrate ratio.",ans:true},{q:"The lavender-top (purple) tube contains EDTA and is used for CBC.",ans:true},{q:"The gray-top tube contains Heparin.",ans:false,exp:"Incorrect — the gray tube contains Sodium Fluoride (NaF); used for glucose tests."},{q:"The patient's national ID number (14 digits) must be recorded on every test request.",ans:true},{q:"Electronic pipettes are cheaper than manual pipettes.",ans:false,exp:"Incorrect — electronic pipettes are more EXPENSIVE, but save time and reduce errors."},{q:"Fixed-volume pipettes are quicker and less error-prone than adjustable-volume pipettes.",ans:true},{q:"The tourniquet must NOT remain applied for more than one minute.",ans:true},{q:"Used syringes should be disposed of in RED biohazard bags.",ans:false,exp:"Incorrect — used syringes go into the SAFETY BOX (sharps container). Red bags are for used gloves and blood-contaminated items."},{q:"ACTH is measured from SERUM separated from a red tube.",ans:false,exp:"Incorrect — ACTH is measured from PLASMA separated from an EDTA tube, collected at 9 AM or 9 PM."},{q:"Sodium Citrate is present in solution form and must be inverted after blood collection.",ans:true}];
+
+const FILL=[{q:"The three stages of the laboratory workflow are: Pre-analytical, ___, and Post-analytical.",ans:"Analytical",keys:["analytical"]},{q:"The Hematology unit handles CBC, ___, and coagulation tests.",ans:"ESR",keys:["esr","erythrocyte sedimentation"]},{q:"The laboratory barcode is a ___ -digit code.",ans:"8",keys:["8","eight"]},{q:"The Lipid Profile requires fasting for ___ to ___ hours.",ans:"12 to 14 hours",keys:["12","14"]},{q:"Postprandial Blood Sugar is calculated from the ___ of the meal.",ans:"beginning / start",keys:["beginning","start"]},{q:"An early morning urine sample is used for Pregnancy Test and ___.",ans:"Multi drug screening",keys:["drug","screening","multidrug"]},{q:"EDTA chelates ___ ions to prevent coagulation.",ans:"Calcium (Ca²⁺)",keys:["ca","calcium"]},{q:"Sodium Fluoride (NaF) preserves glucose for up to ___ days.",ans:"3 days",keys:["3","three"]},{q:"To prepare 4% EDTA, dissolve ___ grams of EDTA in 100 ml distilled water.",ans:"4 grams",keys:["4","four"]},{q:"To prepare 3.8% Citrate, dissolve ___ grams of Trisodium Citrate in 100 ml distilled water.",ans:"3.8 grams",keys:["3.8"]},{q:"A P100 micropipette (10–100 µl) uses a ___ colored tip.",ans:"Yellow",keys:["yellow"]},{q:"The Post-analytical stage includes result entry, ___, and reporting.",ans:"Review",keys:["review"]},{q:"For ESR, the ratio of blood to sodium citrate is ___.",ans:"4:1",keys:["4:1","4 : 1","4 to 1"]},{q:"Cortisol specimens are collected at ___ AM and ___ PM.",ans:"9 AM and 9 PM",keys:["9","nine"]},{q:"Whole blood tubes must be gently inverted ___ to ___ times after collection.",ans:"10 to 20 times",keys:["10","20"]}];
+
+const ESSAY=[{q:"Describe the three stages of the medical laboratory workflow in detail.",ans:`1. Pre-analytical Stage — the most error-prone stage:
+Includes patient reception and registration, collecting all patient data (name, ID, age, sex, doctor, clinical history), test ordering, sample collection, tube labeling with barcodes, and transport to the lab.
+
+2. Analytical Stage:
+The actual laboratory testing using appropriate equipment and reagents in the relevant lab unit (Biochemistry, Hematology, Microbiology, etc.).
+
+3. Post-analytical Stage:
+Result entry into the system, review and verification by the lab specialist, and reporting to the requesting physician.`},{q:"What essential data must appear on every laboratory test request form?",ans:`• Full patient name — minimum 3–4 names
+• National ID number — 14 digits
+• Age (date of birth) and Sex — each has its own normal reference range
+• Telephone number and address — needed to contact patient for re-collection or critical results
+• Physician's name and signature (electronic or manual) — to clarify test type and clinical history
+• Patient's clinical history — (e.g., diabetes, clotting, bleeding disorders)
+• Test requests — clearly listed, with printed barcode on all specimen containers
+• Date and time of test request and sample collection`},{q:"Compare Whole Blood, Serum, and Plasma.",ans:`WHOLE BLOOD
+• Contains both cells and plasma (like blood in the body)
+• Collected in an anticoagulant tube (EDTA, Heparin, Citrate)
+• Must be gently inverted 10–20 times (180°). Do NOT shake vigorously.
+• Tests: CBC, HbA1C, ESR, Blood Group
+
+SERUM
+• Clear, pale yellow fluid separated from CLOTTED blood by centrifugation
+• Blood allowed to clot at 37°C for 20–30 minutes, then centrifuged
+• Serum transferred to a clean tube
+• Tests: Electrolytes (Na, K, Ca), LFT, KFT, Glucose, Hormones — most blood analyses
+
+PLASMA
+• Clear, pale yellow fluid separated from ANTICOAGULATED blood
+• Must be centrifuged as soon as possible; plasma separated immediately
+• Tests: PT, PTT, D-dimer, ACTH
+
+Note: Specimens should be transported in closed tubes kept at low temperature.`},{q:"Describe the four anticoagulants used in the lab — mechanism, uses, and notes.",ans:`1. EDTA (K₂EDTA / K₃EDTA) — Ethylenediaminetetraacetic acid
+   Mechanism: Chelating agent — binds Ca²⁺, making it unavailable → prevents coagulation
+   Uses: CBC, Blood Group, Rh, HbA1c
+   NOT used for: coagulation tests or electrolytes (Ca, Na)
+   Note: Invert several times to mix. Lavender cap (vacuum) / Green cap (non-vacuum).
+
+2. Sodium Citrate
+   Mechanism: Forms a complex with Ca²⁺ → makes it unavailable → prevents clotting
+   Uses: PT, INR, PTT, D-dimer (plasma, 9:1 ratio) and ESR (whole blood, 4:1 ratio)
+   NOT used for: electrolytes (Ca, Na)
+   Note: Present in solution form. Invert after collection.
+   Ratios: PT/PTT → 1.8 ml blood + 200 µl citrate | ESR → 1.6 ml blood + 400 µl citrate
+
+3. Sodium Fluoride (NaF)
+   Mechanism: Weak anticoagulant — inhibits glycolysis enzymes + weakly binds Ca²⁺
+   Uses: Glucose tests (FBS, PPBS, RBS)
+   Note: Preserves glucose up to 3 days. Gray cap (vacuum) / Orange or yellow cap (non-vacuum).
+
+4. Heparin (Lithium or Sodium)
+   Mechanism: Activates antithrombin III
+   Uses: Blood gases (ABG), found in arteries
+   Note: Present in powder form. Green cap (vacuum) / Blue cap (non-vacuum).`},{q:"List the steps for preparing a 4% EDTA solution for blood collection vials.",ans:`1. Bring all required materials to the working table.
+2. Place the physical balance on a flat, level surface.
+3. Place a piece of paper on the balance pan and TARE it to zero.
+4. Using a spatula, slowly add EDTA powder to the paper until 4 grams is reached, then transfer to a flask.
+5. Measure 100 ml of distilled water in a measuring cylinder; pour into the flask with the EDTA powder and mix well.
+6. Pipette 20 µl of this anticoagulant solution into each clear vial.
+7. Place the vials (opening facing up) in the hot air oven at 60°C for 30 minutes to dry the EDTA.
+8. After drying, close the vials — each is ready for 1–2 ml blood samples.`},{q:"What are the criteria for rejecting a blood sample? Explain each.",ans:`1. Clotted sample in an anticoagulant tube
+   Cause: Insufficient mixing after collection or delayed processing.
+
+2. Insufficient sample volume — "Not to the mark" (العينة قليلة وغير كافية)
+   Cause: The sample does not reach the required fill line on the tube.
+
+3. Hemolysis (破坏 of red blood cells) — caused by:
+   • Difficult blood drawing (traumatic puncture)
+   • Prolonged tourniquet application (>1 minute)
+   • Small needle gauge (creates excessive turbulence)
+   • Vigorous shaking of the tube (رج الأنبوبة بشدة)`},{q:"A patient needs CBC, PT, ESR, and Lipid Profile. Specify specimen type, tube, and lab unit for each.",ans:`CBC — Complete Blood Count
+   Specimen: Whole blood
+   Tube: EDTA tube — Lavender cap (vacuum) / Green cap (non-vacuum)
+   Unit: Hematology
+
+PT — Prothrombin Time
+   Specimen: Plasma
+   Tube: Sodium Citrate, ratio 9:1 → 1.8 ml blood + 200 µl citrate
+         Blue cap (vacuum) / Pink cap filled to 2.5 ml (non-vacuum)
+   Unit: Hematology
+
+ESR — Erythrocyte Sedimentation Rate
+   Specimen: Whole blood
+   Tube: Sodium Citrate, ratio 4:1 → 1.6 ml blood + 400 µl citrate
+         Black cap (vacuum) / Pink cap filled to 1.25 ml (non-vacuum)
+   Unit: Hematology
+
+Lipid Profile (Cholesterol, HDL, LDL, VLDL, TG)
+   Specimen: Serum — patient must FAST 12–14 hours
+   Tube: Plain tube — Red cap or Gold/Yellow cap with gel separator (vacuum)
+   Unit: Biochemistry`},{q:"Explain all types of micropipettes, their differences (Single vs Multi-channel, Manual vs Electronic, Fixed vs Adjustable), and which tip colors correspond to which volume ranges.",ans:`TYPES BY MECHANISM:
+• Air Displacement Micropipette: Most common. Adjustable for 0.1–1000 µl. Uses disposable tips. User-friendly.
+• Positive Displacement Micropipette: For viscous or volatile liquids. Has microsyringe-style tip with piston and capillary.
+
+SINGLE vs. MULTICHANNEL:
+• Single-channel: One disposable tip, one aspiration at a time.
+• Multichannel: Many tips (8 or 12); aspirates simultaneously from the same well — more efficient for high-throughput work. Both are non-disposable instruments.
+
+MANUAL vs. ELECTRONIC:
+• Manual: Uses thumb pressure to move the piston. Cheaper. Variance between users.
+• Electronic: No physical force needed. More accurate, saves time, reduces errors. But more expensive.
+
+FIXED vs. ADJUSTABLE:
+• Fixed volume: Cannot be changed. Quicker, less error-prone. Limited to one volume.
+• Adjustable volume: Can be set to various volumes. More flexible but slower.
+
+TIP COLORS BY VOLUME RANGE:
+• White 10 µl tip   → 0.1–2.5 µl  and  0.5–10 µl
+• Yellow 100 µl tip → 2–20 µl, 5–50 µl, 10–100 µl
+• Yellow 200 µl tip → 20–200 µl, 50–200 µl
+• Blue 1000 µl tip  → 100–1000 µl
+• White 1000 µl tip → 100–1000 µl`}];
+
+const TOTAL=MCQ.length+TF.length+FILL.length;
+let answered={},correct=0,wrong=0;
+
+function updateBar(){
+  document.getElementById('sc-cor').textContent=correct;
+  document.getElementById('sc-wrg').textContent=wrong;
+  const done=Object.keys(answered).length;
+  document.getElementById('sc-done').textContent=done;
+  document.getElementById('sc-tot').textContent=TOTAL;
+  document.getElementById('prog-fill').style.width=(done/TOTAL*100)+'%';
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function buildMCQ(){
+  const box=document.getElementById('mcq-box');
+  MCQ.forEach((item,i)=>{
+    const card=document.createElement('div');
+    card.className='q-card';card.id='mcq'+i;
+    const letters=['A','B','C','D'];
+    const opts=item.opts.map((o,j)=>`<button class="opt-btn" id="mo${i}_${j}" onclick="checkMCQ(${i},${j})"><span class="opt-letter">${letters[j]}</span>${o}</button>`).join('');
+    card.innerHTML=`<div class="q-num">Question ${i+1} of ${MCQ.length}</div><div class="q-text">${item.q}</div><div class="options">${opts}</div><div class="fb" id="mfb${i}"></div>`;
+    box.appendChild(card);
+  });
+}
+
+function checkMCQ(qi,sel){
+  if(answered['m'+qi])return;
+  answered['m'+qi]=true;
+  const item=MCQ[qi];
+  const card=document.getElementById('mcq'+qi);
+  const fb=document.getElementById('mfb'+qi);
+  for(let j=0;j<item.opts.length;j++){const b=document.getElementById(`mo${qi}_${j}`);b.disabled=true;if(j===item.ans)b.classList.add('reveal');}
+  const selB=document.getElementById(`mo${qi}_${sel}`);
+  if(sel===item.ans){selB.classList.replace('reveal','sel-ok');card.classList.add('correct');fb.className='fb show ok-fb';fb.innerHTML='✅ <strong>Correct!</strong>';correct++;}
+  else{selB.classList.add('sel-bad');card.classList.add('wrong');fb.className='fb show bad-fb';fb.innerHTML=`❌ <strong>Incorrect.</strong> Correct answer: <em>${item.opts[item.ans]}</em>`;wrong++;}
+  updateBar();
+}
+
+function buildTF(){
+  const box=document.getElementById('tf-box');
+  TF.forEach((item,i)=>{
+    const card=document.createElement('div');card.className='q-card';card.id='tf'+i;
+    card.innerHTML=`<div class="q-num">Question ${i+1} of ${TF.length}</div><div class="q-text">${item.q}</div><div class="tf-wrap"><button class="tf-btn" id="tft${i}" onclick="checkTF(${i},true)">✅ True</button><button class="tf-btn" id="tff${i}" onclick="checkTF(${i},false)">❌ False</button></div><div class="fb" id="tfb${i}"></div>`;
+    box.appendChild(card);
+  });
+}
+
+function checkTF(qi,sel){
+  if(answered['t'+qi])return;
+  answered['t'+qi]=true;
+  const item=TF[qi];
+  const card=document.getElementById('tf'+qi);
+  const fb=document.getElementById('tfb'+qi);
+  const tBtn=document.getElementById('tft'+qi);
+  const fBtn=document.getElementById('tff'+qi);
+  tBtn.disabled=fBtn.disabled=true;
+  const correctBtn=item.ans?tBtn:fBtn;
+  const selectedBtn=sel?tBtn:fBtn;
+  if(sel!==item.ans)correctBtn.classList.add('reveal');
+  if(sel===item.ans){selectedBtn.classList.add('ok');card.classList.add('correct');fb.className='fb show ok-fb';fb.innerHTML='✅ <strong>Correct!</strong>';correct++;}
+  else{selectedBtn.classList.add('bad');card.classList.add('wrong');fb.className='fb show bad-fb';fb.innerHTML=`❌ <strong>Incorrect.</strong> ${item.exp||'The correct answer is: '+(item.ans?'True ✅':'False ❌')}`;wrong++;}
+  updateBar();
+}
+
+function buildFill(){
+  const box=document.getElementById('fill-box');
+  FILL.forEach((item,i)=>{
+    const card=document.createElement('div');card.className='q-card';card.id='fi'+i;
+    card.innerHTML=`<div class="q-num">Question ${i+1} of ${FILL.length}</div><div class="q-text">${item.q}</div><div class="fill-row"><input class="fill-in" id="fin${i}" type="text" placeholder="Type your answer…"/><button class="chk-btn" id="fbtn${i}" onclick="checkFill(${i})">Check</button></div><div class="fb" id="ffb${i}"></div>`;
+    box.appendChild(card);
+    document.getElementById('fin'+i).addEventListener('keydown',e=>{if(e.key==='Enter')checkFill(i);});
+  });
+}
+
+function checkFill(qi){
+  if(answered['f'+qi])return;
+  const item=FILL[qi];
+  const inp=document.getElementById('fin'+qi);
+  const btn=document.getElementById('fbtn'+qi);
+  const card=document.getElementById('fi'+qi);
+  const fb=document.getElementById('ffb'+qi);
+  const val=inp.value.trim().toLowerCase();
+  if(!val)return;
+  answered['f'+qi]=true;
+  inp.disabled=btn.disabled=true;
+  const ok=item.keys.some(k=>val.includes(k.toLowerCase()));
+  if(ok){inp.classList.add('ok');card.classList.add('correct');fb.className='fb show ok-fb';fb.innerHTML='✅ <strong>Correct!</strong>';correct++;}
+  else{inp.classList.add('bad');card.classList.add('wrong');fb.className='fb show bad-fb';fb.innerHTML=`❌ <strong>Incorrect.</strong> Correct answer: <strong>${item.ans}</strong>`;wrong++;}
+  updateBar();
+}
+
+function buildEssay(){
+  const box=document.getElementById('essay-box');
+  ESSAY.forEach((item,i)=>{
+    const card=document.createElement('div');card.className='essay-card';
+    card.innerHTML=`<div class="q-num">Essay Question ${i+1}</div><div class="q-text">🔍 ${item.q}</div><div class="essay-hint">← Click anywhere on this card to reveal the model answer</div><div class="essay-ans" id="eans${i}">${item.ans}</div>`;
+    card.addEventListener('click',()=>{
+      const a=document.getElementById('eans'+i);
+      const h=card.querySelector('.essay-hint');
+      if(a.classList.contains('open')){a.classList.remove('open');h.style.display='';}
+      else{a.classList.add('open');h.style.display='none';}
+    });
+    box.appendChild(card);
+  });
+}
+
+function showResults(){
+  const skipped=TOTAL-Object.keys(answered).length;
+  const pct=Math.round(correct/TOTAL*100);
+  document.getElementById('r-cor').textContent=correct;
+  document.getElementById('r-wrg').textContent=wrong;
+  document.getElementById('r-skp').textContent=skipped;
+  document.getElementById('r-pct').textContent=pct+'%';
+  let emo,ttl;
+  if(pct>=90){emo='🏆';ttl='Excellent! Outstanding performance!';}
+  else if(pct>=75){emo='🎓';ttl='Very Good! Keep it up!';}
+  else if(pct>=60){emo='📚';ttl='Good — review the weaker topics.';}
+  else{emo='💪';ttl='Needs more revision — you can do it!';}
+  document.getElementById('r-emo').textContent=emo;
+  document.getElementById('r-ttl').textContent=ttl;
+  document.getElementById('results-overlay').classList.add('show');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildMCQ();buildTF();buildFill();buildEssay();
+  document.getElementById('sc-tot').textContent=TOTAL;
+  updateBar();
+});
+</script>
+</body>
+</html>
